@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveSplit คู่มือฉบับสมบูรณ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Chakra+Petch:wght@300;400;600;700&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #0e1118;
+    --bg3: #13171f;
+    --panel: #161b26;
+    --border: #1e2738;
+    --accent: #00e5ff;
+    --accent2: #ff4d6d;
+    --accent3: #a8ff3e;
+    --text: #e2e8f0;
+    --text-dim: #7a8a9e;
+    --text-bright: #ffffff;
+    --gold: #ffd700;
+    --timer-green: #00ff88;
+    --timer-red: #ff3355;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,229,255,0.015) 2px, rgba(0,229,255,0.015) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+
+  @keyframes gridDrift { 0% { transform: translateY(0); } 100% { transform: translateY(60px); } }
+
+  .hero-glow {
+    position: absolute;
+    width: 800px; height: 800px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  }
+
+  .hero-badge {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    border: 1px solid rgba(0,229,255,0.3);
+    padding: 0.4rem 1.2rem;
+    margin-bottom: 2rem;
+    animation: fadeInDown 0.8s ease forwards;
+    position: relative;
+  }
+
+  .hero-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 700;
+    line-height: 0.9;
+    color: var(--text-bright);
+    position: relative;
+    animation: fadeInUp 0.8s ease 0.2s both;
+    text-shadow: 0 0 80px rgba(0,229,255,0.2);
+  }
+
+  .hero-title span { color: var(--accent); display: block; }
+
+  .hero-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    margin-top: 1.5rem;
+    max-width: 500px;
+    line-height: 1.8;
+    animation: fadeInUp 0.8s ease 0.4s both;
+    position: relative;
+  }
+
+  .hero-timer {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--timer-green);
+    margin-top: 2.5rem;
+    letter-spacing: 0.1em;
+    animation: fadeInUp 0.8s ease 0.6s both;
+    position: relative;
+    text-shadow: 0 0 30px rgba(0,255,136,0.4);
+  }
+
+  .hero-timer .ms { font-size: 2rem; opacity: 0.7; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-dim);
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: fadeIn 1s ease 1s both;
+  }
+
+  .scroll-arrow {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollArrow 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollArrow { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(0.5); opacity: 0.3; } }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1rem 2rem;
+    background: rgba(10,12,16,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transform: translateY(-100%);
+    animation: slideDown 0.5s ease 1.5s forwards;
+  }
+
+  @keyframes slideDown { to { transform: translateY(0); } }
+
+  .nav-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* SECTIONS */
+  section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    max-width: 80px;
+    opacity: 0.4;
+  }
+
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: var(--text-bright);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    line-height: 1.9;
+    max-width: 650px;
+    margin-bottom: 3rem;
+  }
+
+  .section-sep {
+    width: 60px; height: 3px;
+    background: var(--accent);
+    margin: 1rem 0 2rem;
+  }
+
+  /* CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-4px); }
+  .card:hover::before { transform: scaleX(1); }
+
+  .card-number {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: rgba(0,229,255,0.07);
+    position: absolute;
+    top: -0.5rem; right: 1rem;
+    line-height: 1;
+  }
+
+  .card-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+  .card-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin-bottom: 0.75rem;
+  }
+
+  .card-text {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  /* STEPS */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 2rem;
+    position: relative;
+  }
+
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 39px;
+    top: 80px; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--border), transparent);
+  }
+
+  .step-num {
+    width: 80px; height: 80px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--panel);
+    flex-shrink: 0;
+  }
+
+  .step-content { padding: 1.5rem 0 3rem; }
+
+  .step-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin-bottom: 0.75rem;
+  }
+
+  .step-text {
+    color: var(--text-dim);
+    line-height: 1.9;
+    font-size: 0.95rem;
+  }
+
+  .step-text strong { color: var(--accent); font-weight: 600; }
+
+  /* CODE */
+  .code-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 1.25rem 1.5rem;
+    margin-top: 1rem;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 0.85rem;
+    color: var(--accent3);
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.6;
+  }
+
+  /* TIP */
+  .tip {
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.5rem;
+    margin-top: 1rem;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .tip-label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .tip-text { font-size: 0.9rem; color: var(--text); line-height: 1.7; }
+
+  .warn { background: rgba(255,77,109,0.05); border-color: rgba(255,77,109,0.3); border-left-color: var(--accent2); }
+  .warn .tip-label { color: var(--accent2); }
+
+  /* HOTKEY TABLE */
+  .hotkey-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+
+  .hotkey-table th {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .hotkey-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid rgba(30,39,56,0.5);
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .hotkey-table tr:hover td { background: rgba(0,229,255,0.03); }
+
+  .key {
+    display: inline-block;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 0.8rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    padding: 0.2rem 0.6rem;
+    color: var(--accent);
+    border-radius: 3px;
+  }
+
+  /* MOCK UI */
+  .ls-mock {
+    background: #1a1a2e;
+    border: 1px solid #333;
+    width: 280px;
+    font-family: 'Chakra Petch', monospace;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,255,0.1);
+    margin: 1rem auto;
+  }
+
+  .ls-titlebar {
+    background: #222244;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.7rem;
+    color: #aaa;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #333;
+  }
+
+  .ls-game { background: #1e1e3a; padding: 0.6rem 0.8rem; text-align: center; }
+  .ls-game-name { font-size: 0.85rem; color: #fff; font-weight: 600; }
+  .ls-category { font-size: 0.65rem; color: #8888aa; margin-top: 0.2rem; }
+
+  .ls-splits { list-style: none; }
+
+  .ls-split {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .ls-split.current { background: rgba(0,229,255,0.08); border-left: 2px solid var(--accent); }
+  .ls-split.done-good .ls-split-time { color: #00bb66; }
+  .ls-split.done-bad .ls-split-time { color: #ff4455; }
+  .ls-split.current .ls-split-name { color: #fff; }
+  .ls-split-name { color: #aaa; }
+  .ls-split-time { color: #777; font-size: 0.75rem; }
+
+  .ls-timer-area {
+    padding: 0.8rem;
+    text-align: right;
+    background: #141428;
+    border-top: 1px solid #333;
+  }
+
+  .ls-timer {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--timer-green);
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 20px rgba(0,255,136,0.4);
+  }
+
+  .ls-prev-segment { font-size: 0.7rem; color: #555; margin-top: 0.2rem; }
+
+  /* COMP TABLE */
+  .comp-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+
+  .comp-table th {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    text-align: left;
+  }
+
+  .comp-table td {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text);
+    vertical-align: top;
+    line-height: 1.7;
+  }
+
+  /* FAQ */
+  .faq-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+
+  .faq-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .faq-item:hover { border-color: rgba(0,229,255,0.3); }
+
+  .faq-q {
+    padding: 1.25rem 1.5rem;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-bright);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    gap: 1rem;
+  }
+
+  .faq-q::after {
+    content: '+';
+    color: var(--accent);
+    font-size: 1.3rem;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .faq-item.open .faq-q::after { transform: rotate(45deg); }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.9;
+  }
+
+  .faq-item.open .faq-a { max-height: 300px; }
+
+  .faq-a-inner {
+    padding: 0 1.5rem 1.25rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid;
+    margin-right: 0.4rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .tag-cyan { color: var(--accent); border-color: rgba(0,229,255,0.3); background: rgba(0,229,255,0.05); }
+  .tag-red { color: var(--accent2); border-color: rgba(255,77,109,0.3); background: rgba(255,77,109,0.05); }
+  .tag-green { color: var(--accent3); border-color: rgba(168,255,62,0.3); background: rgba(168,255,62,0.05); }
+  .tag-gold { color: var(--gold); border-color: rgba(255,215,0,0.3); background: rgba(255,215,0,0.05); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    font-family: 'Chakra Petch', sans-serif;
+    letter-spacing: 0.05em;
+  }
+
+  footer .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  /* PROGRESS */
+  .progress-container {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    z-index: 200;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(to right, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.1s;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .anim {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .anim.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .step { grid-template-columns: 60px 1fr; gap: 1rem; }
+    .step-num { width: 60px; height: 60px; font-size: 1.4rem; }
+    .step:not(:last-child)::after { left: 29px; }
+    .two-col { grid-template-columns: 1fr; }
+    .ls-mock { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+
+<nav>
+  <div class="nav-logo">LS GUIDE</div>
+  <ul class="nav-links">
+    <li><a href="#what">คืออะไร</a></li>
+    <li><a href="#install">ติดตั้ง</a></li>
+    <li><a href="#setup">ตั้งค่า</a></li>
+    <li><a href="#splits">Splits</a></li>
+    <li><a href="#hotkeys">Hotkeys</a></li>
+    <li><a href="#compare">Comparisons</a></li>
+    <li><a href="#layout">Layout</a></li>
+    <li><a href="#autosplit">Auto Splitter</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-badge">Speedrunning Timer · คู่มือฉบับสมบูรณ์</div>
+  <h1 class="hero-title">LIVE<span>SPLIT</span></h1>
+  <p class="hero-subtitle">เรียนรู้การใช้งาน LiveSplit ตั้งแต่เริ่มต้นจนถึงระดับโปร สำหรับ Speedrunner ทุกระดับ</p>
+  <div class="hero-timer" id="heroTimer">0:00.<span class="ms">00</span></div>
+  <div class="scroll-hint">
+    <span>เลื่อนลง</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</div>
+
+<!-- WHAT IS -->
+<section id="what">
+  <div class="anim">
+    <div class="section-label">บทที่ 1</div>
+    <h2 class="section-title">LiveSplit คืออะไร?</h2>
+    <div class="section-sep"></div>
+    <p class="section-desc">LiveSplit คือโปรแกรม Timer สำหรับ Speedrunning ที่ได้รับความนิยมมากที่สุดในโลก ใช้สำหรับจับเวลาและแบ่ง Segments เพื่อวิเคราะห์ performance ของแต่ละช่วงของเกม</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card anim">
+      <div class="card-number">01</div>
+      <div class="card-icon">⏱️</div>
+      <div class="card-title">Timer แม่นยำสูง</div>
+      <div class="card-text">วัดเวลาแบบ millisecond ด้วย Game Time หรือ Real Time ช่วยให้ติดตามการวิ่งได้อย่างละเอียด</div>
+    </div>
+    <div class="card anim">
+      <div class="card-number">02</div>
+      <div class="card-icon">📊</div>
+      <div class="card-title">Split ย่อย Segment</div>
+      <div class="card-text">แบ่งเกมออกเป็นหลายช่วง (splits) เพื่อดูว่าส่วนไหนเร็วหรือช้ากว่า Personal Best</div>
+    </div>
+    <div class="card anim">
+      <div class="card-number">03</div>
+      <div class="card-icon">🔴</div>
+      <div class="card-title">Auto Splitter</div>
+      <div class="card-text">เชื่อมต่อกับเกมโดยตรงเพื่อ Split อัตโนมัติ ไม่ต้องกด Hotkey เองทุกครั้ง</div>
+    </div>
+    <div class="card anim">
+      <div class="card-number">04</div>
+      <div class="card-icon">🎨</div>
+      <div class="card-title">ปรับแต่งได้เต็มที่</div>
+      <div class="card-text">เปลี่ยน Layout, สี, ฟอนต์, Components ได้อย่างอิสระ รองรับ OBS Streaming</div>
+    </div>
+    <div class="card anim">
+      <div class="card-number">05</div>
+      <div class="card-icon">🌐</div>
+      <div class="card-title">Speedrun.com Integration</div>
+      <div class="card-text">โหลด Splits จาก community และเปรียบเทียบกับ World Record ได้ในคลิกเดียว</div>
+    </div>
+    <div class="card anim">
+      <div class="card-number">06</div>
+      <div class="card-icon">💾</div>
+      <div class="card-title">บันทึก History</div>
+      <div class="card-text">เก็บข้อมูลทุก run ใน .lss file เพื่อวิเคราะห์ย้อนหลังและ track ความก้าวหน้า</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INSTALL -->
+<section id="install">
+  <div class="anim">
+    <div class="section-label">บทที่ 2</div>
+    <h2 class="section-title">ดาวน์โหลด &amp; ติดตั้ง</h2>
+    <div class="section-sep"></div>
+    <p class="section-desc">LiveSplit รองรับเฉพาะ Windows 7 ขึ้นไป ไม่ต้องติดตั้ง แค่แตกไฟล์แล้วรันได้ทันที</p>
+  </div>
+
+  <div class="steps">
+    <div class="step anim">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">เข้าเว็บ livesplit.org</div>
+        <div class="step-text">ไปที่ <strong>livesplit.org</strong> แล้วคลิกปุ่ม Download LiveSplit จะได้ไฟล์ <strong>LiveSplit_1.x.x.zip</strong>
+          <div class="tip"><div class="tip-label">💡 TIP</div><div class="tip-text">ดาวน์โหลดเวอร์ชันล่าสุดเสมอ เพราะมีการ Fix bugs และ Auto Splitter ใหม่ๆ เพิ่มเข้ามาตลอด</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">แตกไฟล์ ZIP</div>
+        <div class="step-text">คลิกขวาที่ไฟล์ ZIP แล้วเลือก <strong>Extract All...</strong> หรือใช้ WinRAR/7-Zip แตกไปยังโฟลเดอร์ที่ต้องการ เช่น <strong>C:\LiveSplit</strong>
+          <div class="warn tip"><div class="tip-label">⚠️ คำเตือน</div><div class="tip-text">ห้ามวางใน Program Files หรือ Desktop โดยตรง เพราะอาจมีปัญหาเรื่อง Permission ทำให้บันทึก Splits ไม่ได้</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">รัน LiveSplit.exe</div>
+        <div class="step-text">ดับเบิ้ลคลิก <strong>LiveSplit.exe</strong> ในโฟลเดอร์ที่แตก Windows อาจถาม SmartScreen ให้กด <strong>More info → Run anyway</strong> ได้เลย เพราะเป็น Open Source ที่ปลอดภัย
+          <div class="code-block">โครงสร้างโฟลเดอร์:
+LiveSplit/
+├── LiveSplit.exe       ← รันตรงนี้
+├── Components/         ← Plugins ต่างๆ
+├── Games/              ← Auto Splitter configs
+├── Layout/             ← ไฟล์ .lsl
+└── Splits/             ← ไฟล์ .lss</div>
+        </div>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">ตรวจสอบ .NET Framework</div>
+        <div class="step-text">LiveSplit ต้องการ <strong>.NET Framework 4.0</strong> ขึ้นไป Windows 10/11 มักมาให้แล้ว ถ้าเปิดไม่ได้ให้ดาวน์โหลดเพิ่มจาก Microsoft</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SETUP -->
+<section id="setup">
+  <div class="anim">
+    <div class="section-label">บทที่ 3</div>
+    <h2 class="section-title">ตั้งค่าเกมครั้งแรก</h2>
+    <div class="section-sep"></div>
+    <p class="section-desc">ก่อนเริ่มวิ่งต้องตั้งค่าชื่อเกม, หมวดหมู่, และ Splits ให้ถูกต้องก่อน</p>
+  </div>
+
+  <div class="two-col">
+    <div class="steps">
+      <div class="step anim">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">คลิกขวาที่ LiveSplit</div>
+          <div class="step-text">คลิกขวาที่ตัวโปรแกรม จะเห็นเมนูหลัก เลือก <strong>Edit Splits...</strong></div>
+        </div>
+      </div>
+      <div class="step anim">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">ใส่ Game Name</div>
+          <div class="step-text">พิมพ์ชื่อเกมใน <strong>Game Name</strong> LiveSplit จะดึง icon จาก speedrun.com อัตโนมัติ</div>
+        </div>
+      </div>
+      <div class="step anim">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">ใส่ Category Name</div>
+          <div class="step-text">พิมพ์หมวดหมู่เช่น <strong>Any%</strong>, <strong>100%</strong>, <strong>Glitchless</strong> ตามที่ต้องการวิ่ง</div>
+        </div>
+      </div>
+      <div class="step anim">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">เพิ่ม Segments</div>
+          <div class="step-text">คลิก <strong>Insert Below</strong> เพื่อเพิ่ม split ตั้งชื่อแต่ละ segment เช่น "World 1", "Boss 1" ฯลฯ</div>
+        </div>
+      </div>
+      <div class="step anim">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">Save Splits</div>
+          <div class="step-text">กด <strong>OK</strong> แล้ว Save ไฟล์ .lss ไว้ในโฟลเดอร์ Splits ภายในโปรแกรม</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="anim">
+      <p style="font-family:'Chakra Petch',sans-serif;font-size:0.7rem;letter-spacing:0.15em;color:var(--text-dim);text-transform:uppercase;margin-bottom:0.75rem;text-align:center;">ตัวอย่าง LiveSplit</p>
+      <div class="ls-mock">
+        <div class="ls-titlebar"><span>LiveSplit</span><span>_ □ ✕</span></div>
+        <div class="ls-game">
+          <div class="ls-game-name">Super Mario Bros.</div>
+          <div class="ls-category">Any% — No Wrong Warp</div>
+        </div>
+        <ul class="ls-splits">
+          <li class="ls-split done-good"><span class="ls-split-name">World 1</span><span class="ls-split-time">-0.45</span></li>
+          <li class="ls-split done-bad"><span class="ls-split-name">World 2</span><span class="ls-split-time">+1.23</span></li>
+          <li class="ls-split done-good"><span class="ls-split-name">World 3</span><span class="ls-split-time">-0.12</span></li>
+          <li class="ls-split current"><span class="ls-split-name">▶ World 4</span><span class="ls-split-time">—</span></li>
+          <li class="ls-split"><span class="ls-split-name">World 5</span><span class="ls-split-time">—</span></li>
+          <li class="ls-split"><span class="ls-split-name">Bowser</span><span class="ls-split-time">—</span></li>
+        </ul>
+        <div class="ls-timer-area">
+          <div class="ls-timer" id="mockTimer">7:23.58</div>
+          <div class="ls-prev-segment">Prev: +0.66</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SPLITS EXPLAINED -->
+<section id="splits">
+  <div class="anim">
+    <div class="section-label">บทที่ 4</div>
+    <h2 class="section-title">ทำความเข้าใจ Splits</h2>
+    <div class="section-sep"></div>
+    <p class="section-desc">Splits คือหัวใจของ LiveSplit ทำความเข้าใจสีและตัวเลขต่างๆ เพื่อวิเคราะห์ run ได้อย่างมีประสิทธิภาพ</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card anim" style="border-left: 2px solid #00bb66;">
+      <div class="card-icon" style="color:#00bb66">🟩</div>
+      <div class="card-title" style="color:#00bb66">สีเขียว — Ahead</div>
+      <div class="card-text">เวลาในส่วนนี้เร็วกว่า Comparison ที่เลือกไว้ ถ้าสีเขียวสด = เร็วกว่ามาก</div>
+    </div>
+    <div class="card anim" style="border-left: 2px solid #ff4455;">
+      <div class="card-icon" style="color:#ff4455">🟥</div>
+      <div class="card-title" style="color:#ff4455">สีแดง — Behind</div>
+      <div class="card-text">เวลาช้ากว่า Comparison ยังวิ่งต่อได้ถ้าหน้าหลังมีโอกาสดึงเวลากลับ</div>
+    </div>
+    <div class="card anim" style="border-left: 2px solid #ffd700;">
+      <div class="card-icon" style="color:#ffd700">🥇</div>
+      <div class="card-title" style="color:#ffd700">สีทอง — Gold Split</div>
+      <div class="card-text">Segment นี้เร็วที่สุดเท่าที่เคยทำมา ไม่ว่า run นั้นจะจบดีหรือไม่ก็ตาม</div>
+    </div>
+    <div class="card anim" style="border-left: 2px solid #00e5ff;">
+      <div class="card-icon" style="color:#00e5ff">💠</div>
+      <div class="card-title" style="color:#00e5ff">สีฟ้า — Losing Time</div>
+      <div class="card-text">ช้ากว่า Best Segment แต่ยังเร็วกว่า PB รวม — ยังมีโอกาส PB ใหม่</div>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem" class="anim">
+    <div class="step-title" style="font-family:'Chakra Petch',sans-serif;font-size:1rem;color:var(--text-bright);margin-bottom:0.5rem;">ค่าสำคัญที่แสดงใน UI</div>
+    <table class="hotkey-table">
+      <thead><tr><th>ค่าที่แสดง</th><th>ความหมาย</th></tr></thead>
+      <tbody>
+        <tr><td><span class="key">+1.23</span></td><td>ช้ากว่า comparison นั้น 1.23 วินาที</td></tr>
+        <tr><td><span class="key">-0.45</span></td><td>เร็วกว่า comparison 0.45 วินาที</td></tr>
+        <tr><td><span class="key">5:30.12</span></td><td>เวลาสะสม (Absolute Split Time) ณ ตอนนั้น</td></tr>
+        <tr><td><span class="key">Prev Seg</span></td><td>เวลาต่างของ segment ที่เพิ่งผ่านไป เทียบกับ Best Segment</td></tr>
+        <tr><td><span class="key">Sum of Best</span></td><td>ผลรวม Best Segment ทุกช่วง = theoretical perfect time</td></tr>
+        <tr><td><span class="key">Possible Time Save</span></td><td>เวลาที่สามารถประหยัดได้ใน segment นี้ถ้าทำ Best Segment</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOTKEYS -->
+<section id="hotkeys">
+  <div class="anim">
+    <div class="section-label">บทที่ 5</div>
+    <h2 class="section-title">Hotkeys ที่ต้องรู้</h2>
+    <div class="section-sep"></div>
+    <p class="section-desc">ตั้งค่า Hotkeys ให้ถนัดมือ เพราะต้องกดระหว่างเล่นเกมโดยไม่ต้องคลิกที่โปรแกรม</p>
+  </div>
+
+  <div class="anim">
+    <div class="step-title" style="font-family:'Chakra Petch',sans-serif;font-size:1rem;color:var(--text-bright);margin-bottom:0.5rem;">วิธีตั้ง Hotkeys</div>
+    <div class="step-text" style="color:var(--text-dim);margin-bottom:1.5rem;">คลิกขวา → <strong style="color:var(--accent)">Settings</strong> → แท็บ <strong style="color:var(--accent)">Hotkeys</strong> → คลิกที่ช่อง → กดปุ่มที่ต้องการ</div>
+
+    <table class="hotkey-table">
+      <thead><tr><th>ฟังก์ชัน</th><th>Default</th><th>คำอธิบาย</th></tr></thead>
+      <tbody>
+        <tr><td>Split / Start</td><td><span class="key">Numpad 1</span></td><td>เริ่ม Timer หรือ Split ไปยัง segment ถัดไป</td></tr>
+        <tr><td>Reset</td><td><span class="key">Numpad 3</span></td><td>รีเซ็ต Timer (ถามบันทึกถ้าทำ PB)</td></tr>
+        <tr><td>Undo Split</td><td><span class="key">Numpad 8</span></td><td>ย้อน Split กลับ segment ก่อนหน้า</td></tr>
+        <tr><td>Skip Split</td><td><span class="key">Numpad 2</span></td><td>ข้าม segment นี้ไปโดยไม่บันทึกเวลา</td></tr>
+        <tr><td>Pause</td><td><span class="key">Numpad 5</span></td><td>หยุด Timer ชั่วคราว</td></tr>
+        <tr><td>Switch Comparison ↑</td><td><span class="key">Numpad 4</span></td><td>สลับ Comparison ก่อนหน้า</td></tr>
+        <tr><td>Switch Comparison ↓</td><td><span class="key">Numpad 6</span></td><td>สลับ Comparison ถัดไป</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip" style="margin-top:1.5rem">
+      <div class="tip-label">💡 สำหรับ Streamer</div>
+      <div class="tip-text">ใช้ Numpad เพราะส่วนใหญ่เกม PC ไม่ใช้ หรือตั้งเป็นปุ่ม F ที่ไม่ได้ใช้ หลีกเลี่ยงปุ่มที่ Bind อยู่ในเกม</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COMPARISONS -->
+<section id="compare">
+  <div class="anim">
+    <div class="section-label">บทที่ 6</div>
+    <h2 class="section-title">Comparisons ต่างๆ</h2>
+    <div class="section-sep"></div>
+    <p class="section-desc">LiveSplit มีหลายโหมดเปรียบเทียบเวลา เลือกใช้ให้เหมาะกับสถานการณ์</p>
+  </div>
+
+  <table class="comp-table anim">
+    <thead><tr><th>Comparison</th><th>เปรียบกับ</th><th>เหมาะกับ</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Personal Best</strong></td><td>Run ที่ดีที่สุดของตัวเอง</td><td>ใช้ทั่วไป ดูว่า PB ใหม่ใกล้แค่ไหน</td></tr>
+      <tr><td><strong>Best Segments</strong></td><td>Segment ดีที่สุดของแต่ละช่วง (อาจมาจาก run ต่างกัน)</td><td>ดู potential — Sum of Best = perfect run</td></tr>
+      <tr><td><strong>Average Segments</strong></td><td>ค่าเฉลี่ยของทุก run ที่ผ่านมา</td><td>ดู consistency ของตัวเอง</td></tr>
+      <tr><td><strong>Worst Segments</strong></td><td>Segment ที่แย่ที่สุด</td><td>ดูว่า segment ไหนยังพัฒนาได้อีกเยอะ</td></tr>
+      <tr><td><strong>Latest Run</strong></td><td>Run ล่าสุดที่เพิ่งทำ</td><td>เปรียบ run ปัจจุบันกับครั้งที่แล้ว</td></tr>
+      <tr><td><strong>Balanced PB</strong></td><td>PB ที่ถูก Balance ให้สม่ำเสมอ</td><td>Runner ที่มี PB จาก Lucky Run</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="divider"></div>
+
+<!-- LAYOUT -->
+<section id="layout">
+  <div class="anim">
+    <div class="section-label">บทที่ 7</div>
+    <h2 class="section-title">Layout Editor &amp; OBS</h2>
+    <div class="section-sep"></div>
+    <p class="section-desc">ปรับแต่ง LiveSplit ให้ดูสวยและ Stream-ready ด้วย Layout Editor และ OBS Integration</p>
+  </div>
+
+  <div class="steps">
+    <div class="step anim">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">เปิด Layout Editor</div>
+        <div class="step-text">คลิกขวา → <strong>Edit Layout...</strong> จะเห็น Components ต่างๆ ที่สามารถเพิ่มได้</div>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Components ที่แนะนำ</div>
+        <div class="step-text">
+          คลิก <strong>+</strong> เพื่อเพิ่ม:
+          <div style="margin-top:0.75rem">
+            <span class="tag tag-cyan">Title</span>
+            <span class="tag tag-cyan">Splits</span>
+            <span class="tag tag-cyan">Timer</span>
+            <span class="tag tag-cyan">Previous Segment</span>
+            <span class="tag tag-cyan">Sum of Best Segments</span>
+            <span class="tag tag-cyan">Possible Time Save</span>
+            <span class="tag tag-green">World Record</span>
+            <span class="tag tag-gold">Graph</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">ปรับแต่งสีและฟอนต์</div>
+        <div class="step-text">
+          แต่ละ Component มีการตั้งค่าเฉพาะตัว คลิกที่ Component แล้วแก้ไขจากด้านขวา เปลี่ยนพื้นหลัง สีตัวเลข ฟอนต์ ความโปร่งใสได้
+          <div class="tip"><div class="tip-label">💡 TIP</div><div class="tip-text">ดาวน์โหลด Layout สำเร็จรูปจาก speedrun.com Resources หรือ Discord ของเกมที่วิ่ง แล้ว Import ผ่าน Load Layout</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">เพิ่มใน OBS</div>
+        <div class="step-text">
+          <strong>วิธี 1 — Window Capture:</strong> เพิ่ม Source → Window Capture เลือก LiveSplit<br><br>
+          <strong>วิธี 2 — Browser Source (แนะนำ):</strong> ติดตั้ง LiveSplit Server component แล้วใช้ URL:
+          <div class="code-block">http://localhost:16834/</div>
+          วิธีนี้ได้คุณภาพสูงสุด ไม่มีปัญหา Window capture ทับซ้อน
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AUTO SPLITTER -->
+<section id="autosplit">
+  <div class="anim">
+    <div class="section-label">บทที่ 8</div>
+    <h2 class="section-title">Auto Splitter</h2>
+    <div class="section-sep"></div>
+    <p class="section-desc">Auto Splitter จะทำ Split อัตโนมัติเมื่อเกมถึง checkpoint ที่กำหนด ไม่ต้องกด Hotkey เองทุกครั้ง</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card anim">
+      <div class="card-icon">🔧</div>
+      <div class="card-title">Built-in Auto Splitter</div>
+      <div class="card-text">คลิกขวา → Edit Splits → กด <strong>Activate</strong> ถ้าเกมนั้นมี Auto Splitter built-in ใน LiveSplit โดยตรง</div>
+    </div>
+    <div class="card anim">
+      <div class="card-icon">📄</div>
+      <div class="card-title">ASL Script</div>
+      <div class="card-text">บางเกมใช้ไฟล์ .asl วางใน Components แล้ว Load ผ่าน Layout Editor → <strong>Scriptable Auto Splitter</strong></div>
+    </div>
+    <div class="card anim">
+      <div class="card-icon">🔌</div>
+      <div class="card-title">LiveSplit Server</div>
+      <div class="card-text">เกมบางตัวส่งคำสั่งผ่าน Socket มาจาก Mod หรือ External Tool เพื่อควบคุม Timer โดยตรง</div>
+    </div>
+    <div class="card anim">
+      <div class="card-icon">🎮</div>
+      <div class="card-title">Console / Emulator</div>
+      <div class="card-text">ใช้ USB2Snes, Bizhawk, RetroArch เชื่อมต่อกับ LiveSplit เพื่อ Auto Split จาก Memory Address</div>
+    </div>
+  </div>
+
+  <div class="tip anim" style="margin-top:2rem">
+    <div class="tip-label">💡 หา Auto Splitter ที่ไหน?</div>
+    <div class="tip-text">ส่วนใหญ่หาได้จาก Discord Server ของเกม หรือ speedrun.com → Resources หรือค้นใน GitHub: "[Game Name] LiveSplit Auto Splitter"</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="anim">
+    <div class="section-label">บทที่ 9</div>
+    <h2 class="section-title">FAQ คำถามที่พบบ่อย</h2>
+    <div class="section-sep"></div>
+  </div>
+
+  <div class="faq-list anim">
+    <div class="faq-item">
+      <div class="faq-q">Timer กระโดดหรือหยุดกะทันหัน เกิดจากอะไร?</div>
+      <div class="faq-a"><div class="faq-a-inner">มักเกิดจาก Auto Splitter อ่าน Memory ผิดพลาด หรือ Game Time ที่เกมส่งมาไม่สม่ำเสมอ ลอง Disable Auto Splitter ดูก่อน ถ้าหายแสดงว่าปัญหาอยู่ที่ Auto Splitter</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">จะ Reset โดยไม่บันทึกเวลาได้ยังไง?</div>
+      <div class="faq-a"><div class="faq-a-inner">เมื่อกด Reset LiveSplit จะถามว่า "Update splits?" ให้กด No เพื่อไม่บันทึก หรือตั้งค่าใน Settings ให้ไม่ถามถ้าเวลาช้ากว่า PB</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">ใช้บน Mac หรือ Linux ได้ไหม?</div>
+      <div class="faq-a"><div class="faq-a-inner">LiveSplit รองรับเฉพาะ Windows อย่างเป็นทางการ สำหรับ Mac/Linux แนะนำ LiveSplit One (livesplit.one) ซึ่งเป็น Web Version รองรับหลาย Platform แต่ฟีเจอร์น้อยกว่า</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Real Time กับ Game Time ต่างกันยังไง?</div>
+      <div class="faq-a"><div class="faq-a-inner">Real Time (RTA) วัดเวลาจริงรวม Load Screen ทั้งหมด ส่วน Game Time (IGT) วัดเฉพาะเวลา "ในเกม" ไม่รวม Load ส่วนใหญ่ Leaderboard ใช้ IGT เพื่อความยุติธรรมระหว่างผู้เล่นที่ Hardware ต่างกัน</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">ไฟล์ Splits หาย ทำยังไง?</div>
+      <div class="faq-a"><div class="faq-a-inner">LiveSplit เก็บ .lss ในโฟลเดอร์ Splits ของโปรแกรม ลองค้นหาในโฟลเดอร์ที่ Extract ไว้ แนะนำ Backup ไฟล์ .lss ขึ้น Google Drive/OneDrive เป็นประจำ</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">ดู Best Possible Final Time ได้ยังไง?</div>
+      <div class="faq-a"><div class="faq-a-inner">เพิ่ม Component "Current Comparison" หรือ "Possible Time Save" ใน Layout Editor เพื่อดูว่าถ้าทำ Best Segment ที่เหลือทั้งหมดได้ Final Time จะเป็นเท่าไหร่</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">LiveSplit กิน CPU สูง ทำยังไง?</div>
+      <div class="faq-a"><div class="faq-a-inner">ปิด Auto Splitter ที่ไม่จำเป็น ลด Update Rate ของ Timer ใน Settings และลด Components ที่อัปเดตบ่อยออก เช่น Graph หรือ Detailed Timer</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">จะแชร์ Splits ให้คนอื่นได้ยังไง?</div>
+      <div class="faq-a"><div class="faq-a-inner">ส่งไฟล์ .lss โดยตรง หรือ Upload ขึ้น splits.io ซึ่งเป็นเว็บสำหรับแชร์ Splits โดยเฉพาะ สามารถ Import/Export ใน LiveSplit ได้ผ่าน Right Click → Open Splits From → URL</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<footer>
+  <span class="logo">LIVESPLIT</span>
+  <p>คู่มือการใช้งานฉบับภาษาไทย · ทำด้วย ❤️ สำหรับ Speedrunner ชาวไทย</p>
+  <p style="margin-top:0.5rem;font-size:0.75rem;opacity:0.4;">LiveSplit พัฒนาโดย CryZe &amp; wooferzfg · livesplit.org · Open Source</p>
+</footer>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progressBar').style.width = scrolled + '%';
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.anim').forEach(el => observer.observe(el));
+
+  // FAQ
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  // Hero timer
+  let s = 0, ms = 0;
+  const heroTimer = document.getElementById('heroTimer');
+  setInterval(() => {
+    ms += 3;
+    if (ms >= 100) { ms = 0; s++; }
+    const min = Math.floor(s / 60);
+    const sec = s % 60;
+    heroTimer.innerHTML = `${min}:${String(sec).padStart(2,'0')}.<span class="ms">${String(ms).padStart(2,'0')}</span>`;
+  }, 30);
+
+  // Mock timer
+  const mockTimer = document.getElementById('mockTimer');
+  const times = ['7:23.58','7:24.12','7:24.89','7:25.33','7:25.71','7:26.04'];
+  let ti = 0;
+  setInterval(() => {
+    ti = (ti + 1) % times.length;
+    if (mockTimer) mockTimer.textContent = times[ti];
+  }, 1200);
+</script>
+</body>
+</html>
